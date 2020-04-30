@@ -10,7 +10,7 @@ public class Problem {
 	private int problemNum;
 	private String title;
 
-	private int uhuntLevel;  
+	private int uhuntLevel;
 
 	private int dacu;
 	private int ac;
@@ -45,7 +45,7 @@ public class Problem {
 		if ( dacu == 0 ) {
 			return 10;
 		}
-		
+
 		double logComponent = Math.min( 10, Math.log( dacu ) );
 		return 10 - (int) Math.floor( logComponent );
 	}
