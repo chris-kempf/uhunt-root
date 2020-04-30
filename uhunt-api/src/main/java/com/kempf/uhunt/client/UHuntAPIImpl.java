@@ -186,9 +186,18 @@ public class UHuntAPIImpl implements UHuntAPI {
 		}
 	}
 
-	private static void printSubmissionsByUser( SubmissionResultsByUser results ) {
+	private static void printSubmissionsByUser( SubmissionResultsByUser results, int max ) {
+		int printed = 0;
+		Submission[] subs = results.getSubs();
+		Arrays.sort( subs, ( a, b ) -> b.getSubTime().compareTo( a.getSubTime() ) );
+		
 		for ( Submission sub : results.getSubs() ) {
 			System.out.println( sub );
+			++printed;
+
+			if ( printed > max ) {
+				break;
+			}
 		}
 	}
 
@@ -197,14 +206,13 @@ public class UHuntAPIImpl implements UHuntAPI {
 		List<Problem> ps = api.getProblems();
 
 		System.out.println( ps.size() );
-		//		for ( Problem p : ps ) {
-		//			System.out.println( p.getProblemId() + "\t" + p.getProblemNum() + "\t" + p.getUhuntLevel() );
-		//		}
-
 		System.out.println( api.getSolvedPids( 680464 ).getSolvedPids().size() );
-		System.out.println( api.getSubmissions( 680464 ).getSubs().length );
+
+		SubmissionResultsByUser results = api.getSubmissions( 680464 );
+		System.out.println( results.getSubs().length );
+		printSubmissionsByUser( results, 200 );
 		System.out.println( api.getSubmissions( 680464, 50 ).getSubs().length );
-		printSubmissionsByUser( api.getSubmissionsForProblem( 680464, 2048 ) );
+		printSubmissionsByUser( api.getSubmissionsForProblem( 680464, 2048 ), 100 );
 		System.out.println( api.getUserId( "anacharsis" ) );
 		System.out.println( api.getUserId( "mephisto-anacharsis" ) );
 
