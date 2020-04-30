@@ -1,6 +1,8 @@
 package com.kempf.uhunt.client;
 
 import java.lang.reflect.Type;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -50,7 +52,7 @@ public class GsonFactory {
 				sub.setProblemId( jar.get( 1 ).getAsInt() );
 				sub.setVerdict( Verdict.fromCode( jar.get( 2 ).getAsInt() ) );
 				sub.setRunTime( jar.get( 3 ).getAsInt() );
-				sub.setSubTime( jar.get( 4 ).getAsInt() );
+				sub.setSubTime( LocalDateTime.ofEpochSecond( jar.get( 4 ).getAsInt(), 0, ZoneOffset.ofHours( -4 ) ) );
 				sub.setLanguage( Language.fromCode( jar.get( 5 ).getAsInt() ) );
 				sub.setSubRank( jar.get( 6 ).getAsInt() );
 
@@ -95,7 +97,7 @@ public class GsonFactory {
 				sub.setProblemId( object.get( "pid" ).getAsInt() );
 				sub.setVerdict( Verdict.fromCode( object.get( "ver" ).getAsInt() ) );
 				sub.setRunTime( object.get( "run" ).getAsInt() );
-				sub.setSubTime( object.get( "sbt" ).getAsInt() );
+				sub.setSubTime( LocalDateTime.ofEpochSecond( object.get( "sbt" ).getAsInt(), 0, ZoneOffset.ofHours( -4 ) ) );
 				sub.setLanguage( Language.fromCode( object.get( "lan" ).getAsInt() ) );
 				sub.setSubRank( object.get( "rank" ).getAsInt() );
 				sub.setUhuntId( object.get( "uid" ).getAsInt() );

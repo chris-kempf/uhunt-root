@@ -17,6 +17,7 @@ import com.kempf.uhunt.EnrichedSubmission;
 import com.kempf.uhunt.Problem;
 import com.kempf.uhunt.RanklistEntry;
 import com.kempf.uhunt.SolvedProblemsByUser;
+import com.kempf.uhunt.Submission;
 import com.kempf.uhunt.SubmissionResultsByUser;
 
 /**
@@ -185,6 +186,12 @@ public class UHuntAPIImpl implements UHuntAPI {
 		}
 	}
 
+	private static void printSubmissionsByUser( SubmissionResultsByUser results ) {
+		for ( Submission sub : results.getSubs() ) {
+			System.out.println( sub );
+		}
+	}
+
 	public static void main( String[] args ) throws IOException {
 		UHuntAPI api = new UHuntAPIImpl();
 		List<Problem> ps = api.getProblems();
@@ -197,7 +204,7 @@ public class UHuntAPIImpl implements UHuntAPI {
 		System.out.println( api.getSolvedPids( 680464 ).getSolvedPids().size() );
 		System.out.println( api.getSubmissions( 680464 ).getSubs().length );
 		System.out.println( api.getSubmissions( 680464, 50 ).getSubs().length );
-		System.out.println( api.getSubmissionsForProblem( 680464, 2048 ).getSubs().length );
+		printSubmissionsByUser( api.getSubmissionsForProblem( 680464, 2048 ) );
 		System.out.println( api.getUserId( "anacharsis" ) );
 		System.out.println( api.getUserId( "mephisto-anacharsis" ) );
 
