@@ -2,6 +2,7 @@ package com.kempf.uhunt.model;
 
 import java.io.IOException;
 
+import com.kempf.uhunt.RanklistEntry;
 import com.kempf.uhunt.SolvedProblemsByUser;
 import com.kempf.uhunt.SubmissionResultsByUser;
 import com.kempf.uhunt.client.UHuntAPI;
@@ -18,6 +19,8 @@ public class UHuntModel {
 	private UHuntUser user;
 	private SolvedProblemsByUser solvedProblems;
 	private ProblemDictionary problemDictionary;
+	private UserSubmissionModel submissions;
+	private RanklistEntry rank;
 
 	public UHuntModel() throws NumberFormatException, IOException {
 		init();
@@ -29,6 +32,8 @@ public class UHuntModel {
 		problemDictionary = new ProblemDictionary( api.getProblems() );
 
 		SubmissionResultsByUser subsByUser = api.getSubmissions( userId );
-		System.out.println( "init" );
+		user = new UHuntUser( subsByUser.getName(), uhuntName, userId );
+		submissions = new UserSubmissionModel( subsByUser );
+		rank = api.getRanklist( userId, 0, 0 ).get( 0 );
 	}
 }
