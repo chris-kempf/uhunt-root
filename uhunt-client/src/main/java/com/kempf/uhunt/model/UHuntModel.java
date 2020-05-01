@@ -29,5 +29,6 @@ public class UHuntModel {
 		problemDictionary = new ProblemDictionary( api.getProblems() );
 
 		SubmissionResultsByUser subsByUser = api.getSubmissions( userId );
+		System.out.println( "init" );
 	}
 }
