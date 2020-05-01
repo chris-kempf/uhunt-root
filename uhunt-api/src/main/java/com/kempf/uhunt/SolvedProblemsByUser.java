@@ -1,7 +1,7 @@
 package com.kempf.uhunt;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
   * @since Feb 12, 2018
@@ -22,7 +22,7 @@ public class SolvedProblemsByUser {
 
 	private String uid;
 	private long[] solved;
-	private List<Integer> solvedPids = new ArrayList<>();
+	private Set<Integer> solvedPids = new HashSet<>();
 
 	public String getUid() {
 		return uid;
@@ -32,7 +32,7 @@ public class SolvedProblemsByUser {
 		this.uid = uid;
 	}
 
-	public List<Integer> getSolvedPids() {
+	public Set<Integer> getSolvedPids() {
 		return solvedPids;
 	}
 
