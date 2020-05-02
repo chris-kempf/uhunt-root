@@ -190,7 +190,7 @@ public class UHuntAPIImpl implements UHuntAPI {
 		int printed = 0;
 		Submission[] subs = results.getSubs();
 		Arrays.sort( subs, ( a, b ) -> b.getSubTime().compareTo( a.getSubTime() ) );
-		
+
 		for ( Submission sub : results.getSubs() ) {
 			System.out.println( sub );
 			++printed;
@@ -203,27 +203,31 @@ public class UHuntAPIImpl implements UHuntAPI {
 
 	public static void main( String[] args ) throws IOException {
 		UHuntAPI api = new UHuntAPIImpl();
-		List<Problem> ps = api.getProblems();
-
-		System.out.println( ps.size() );
-		System.out.println( api.getSolvedPids( 680464 ).getSolvedPids().size() );
-
-		SubmissionResultsByUser results = api.getSubmissions( 680464 );
-		System.out.println( results.getSubs().length );
-		printSubmissionsByUser( results, 200 );
-		System.out.println( api.getSubmissions( 680464, 50 ).getSubs().length );
-		printSubmissionsByUser( api.getSubmissionsForProblem( 680464, 2048 ), 100 );
-		System.out.println( api.getUserId( "anacharsis" ) );
-		System.out.println( api.getUserId( "mephisto-anacharsis" ) );
-
-		System.out.println( api.getSubmissionsForProblem( Arrays.asList( 680464, 236584, 46879 ), Arrays.asList( 2275, 2048, 373, 2864 ) ).size() );
-		System.out.println( api.getSubmissionsByPidAndTime( Arrays.asList( 5189, 5194 ), 0, 2000000000 ).size() );
-		System.out.println( api.getSubmissionsByPidAndRank( 1040, 0, 200 ).size() );
-		System.out.println( api.getSubmissionRankListForPidAndUser( 148, 680464, 100, 100 ).size() );
-		System.out.println( api.getLiveSubmissions( 0 ).size() );
-
-		System.out.println( api.getRanklist( 680464, 0, 1000 ).size() );
-		System.out.println( api.getRanklist( 1017523, 100 ).size() );
+		//		List<Problem> ps = api.getProblems();
+		//
+		//		System.out.println( ps.size() );
+		//		System.out.println( api.getSolvedPids( 680464 ).getSolvedPids().size() );
+		//
+		//		SubmissionResultsByUser results = api.getSubmissions( 680464 );
+		//		System.out.println( results.getSubs().length );
+		//		printSubmissionsByUser( results, 200 );
+		//		System.out.println( api.getSubmissions( 680464, 50 ).getSubs().length );
+		//		printSubmissionsByUser( api.getSubmissionsForProblem( 680464, 2048 ), 100 );
+		//		System.out.println( api.getUserId( "anacharsis" ) );
+		//		System.out.println( api.getUserId( "mephisto-anacharsis" ) );
+		//
+		//		System.out.println( api.getSubmissionsForProblem( Arrays.asList( 680464, 236584, 46879 ), Arrays.asList( 2275, 2048, 373, 2864 ) ).size() );
+		//		System.out.println( api.getSubmissionsByPidAndTime( Arrays.asList( 5189, 5194 ), 0, 2000000000 ).size() );
+		//		System.out.println( api.getSubmissionsByPidAndRank( 1040, 0, 200 ).size() );
+		//		System.out.println( api.getSubmissionRankListForPidAndUser( 148, 680464, 100, 100 ).size() );
+		//		System.out.println( api.getLiveSubmissions( 0 ).size() );
+		//
+		//		System.out.println( api.getRanklist( 680464, 0, 1000 ).size() );
+		//		System.out.println( api.getRanklist( 1017523, 100 ).size() );
+ 
+		int id = api.getUserId( "willmcgowan85" );
+		System.out.println( id );
+//		System.out.println( api.getRanklist( 1_196_000, 20000 ) );
 	}
 
 }
