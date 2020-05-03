@@ -6,20 +6,20 @@ package com.kempf.uhunt;
   */
 
 public enum Verdict {
-	InQ( 0 ),
-	SE( 10 ),
-	CantJudge( 15 ),
-	InQueue( 20 ),
-	CE( 30 ),
-	RestrictedFunction( 35 ),
-	RE( 40 ),
-	OutputLimit( 45 ),
-	TL( 50 ),
-	MemoryLimit( 60 ),
-	WA( 70 ),
-	PE( 80 ),
-	AC( 90 ),
-	Unknown( 500 );
+	InQ( 0, "- In Queue -" ),
+	SE( 10, "Submission error" ),
+	CantJudge( 15, "Can't judge" ),
+	InQueue( 20, "- In Queue -" ),
+	CE( 30, "Compile error" ),
+	RestrictedFunction( 35, "Restricted function" ),
+	RE( 40, "Runtime error" ),
+	OutputLimit( 45, "Output limit" ),
+	TL( 50, "Time limit" ),
+	MemoryLimit( 60, "Memory limit" ),
+	WA( 70, "Wrong answer" ),
+	PE( 80, "Presentation error" ),
+	AC( 90, "Accepted" ),
+	Unknown( 500, "Unknown" );
 
 	public static Verdict fromCode( int code ) {
 		switch ( code ) {
@@ -58,14 +58,16 @@ public enum Verdict {
 		return verdict;
 	}
 
-	public void setVerdict( int verdict ) {
-		this.verdict = verdict;
+	public String getDesc() {
+		return desc;
 	}
 
 	private int verdict;
+	private String desc;
 
-	private Verdict( int verdict ) {
+	private Verdict( int verdict, String desc ) {
 		this.verdict = verdict;
+		this.desc = desc;
 	}
 
 }

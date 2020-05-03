@@ -6,7 +6,7 @@ package com.kempf.uhunt;
   */
 
 public enum Language {
-	ANSIC( 1 ), Java( 2 ), CPP( 3 ), Pascal( 4 ), CPP11( 5 ), Python( 6 ), Unknown( 10 );
+	ANSIC( 1, "C" ), Java( 2, "Java" ), CPP( 3, "C++" ), Pascal( 4, "PASCAL" ), CPP11( 5, "C++ 11" ), Python( 6, "Python" ), Unknown( 10, "Unknown" );
 
 	public static Language fromCode( int code ) {
 		switch ( code ) {
@@ -31,10 +31,16 @@ public enum Language {
 		return langId;
 	}
 
-	private int langId;
+	public String getDesc() {
+		return desc;
+	}
 
-	private Language( int langId ) {
+	private int langId;
+	private String desc;
+
+	private Language( int langId, String desc ) {
 		this.langId = langId;
+		this.desc = desc;
 	}
 
 }

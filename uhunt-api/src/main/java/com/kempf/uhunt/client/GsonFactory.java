@@ -92,7 +92,9 @@ public class GsonFactory {
 
 			if ( json.isJsonObject() ) {
 				JsonObject object = json.getAsJsonObject();
-
+				sub.setToken( object.get( "id" ).getAsLong() );
+				
+				object = object.get( "msg" ).getAsJsonObject();
 				sub.setSubId( object.get( "sid" ).getAsInt() );
 				sub.setProblemId( object.get( "pid" ).getAsInt() );
 				sub.setVerdict( Verdict.fromCode( object.get( "ver" ).getAsInt() ) );

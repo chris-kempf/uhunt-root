@@ -21,9 +21,7 @@ public class UHuntModel {
 	private static final String uhuntName = "anacharsis";
 	private static final String lastUhunter = "willmcgowan85";
 
-	@Getter( AccessLevel.NONE )
-	private UHuntAPI api = UHuntAPISimpleFactory.getUHuntAPI();
-	
+	private UHuntAPI api = UHuntAPISimpleFactory.getUHuntAPI();	
 	private UHuntUser user;
 	private SolvedProblemsByUser solvedProblems;
 	private ProblemDictionary problemDictionary;

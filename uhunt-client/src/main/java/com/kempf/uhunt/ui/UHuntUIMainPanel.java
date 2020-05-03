@@ -1,6 +1,7 @@
 package com.kempf.uhunt.ui;
 
 import java.awt.BorderLayout;
+import java.awt.GridLayout;
 
 import javax.swing.JPanel;
 
@@ -25,6 +26,12 @@ public class UHuntUIMainPanel extends JPanel {
 		setLayout( new BorderLayout() );
 
 		add( new UserDashboardPanel( model ), BorderLayout.NORTH );
+
+		JPanel mainUI = new JPanel( new GridLayout( 1, 2 ) );
+		mainUI.add( new ProblemTodoPanel( model ) );
+		mainUI.add( new SubmissionPanel( model ) );
+
+		add( mainUI, BorderLayout.CENTER );
 	}
 
 }

@@ -39,7 +39,7 @@ public interface UHuntAPI {
 
 	public List<EnrichedSubmission> getSubmissionRankListForPidAndUser( int pid, int uid, int above, int below ) throws IOException;
 
-	public List<EnrichedSubmission> getLiveSubmissions( int subStartId ) throws IOException;
+	public List<EnrichedSubmission> getLiveSubmissions( long subStartId ) throws IOException;
 
 	public List<RanklistEntry> getRanklist( int user, int above, int below ) throws IOException;
 

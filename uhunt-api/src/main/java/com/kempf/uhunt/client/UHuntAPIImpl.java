@@ -87,7 +87,7 @@ public class UHuntAPIImpl implements UHuntAPI {
 	}
 
 	@Override
-	public List<EnrichedSubmission> getLiveSubmissions( int subStartId ) throws IOException {
+	public List<EnrichedSubmission> getLiveSubmissions( long subStartId ) throws IOException {
 		return loadEnrichedSubmissions( executeGet( UHUNT_API + "/poll/" + subStartId ) );
 	}
 
@@ -123,7 +123,7 @@ public class UHuntAPIImpl implements UHuntAPI {
 	}
 
 	private List<EnrichedSubmission> loadEnrichedSubmissions( String json ) {
-		Type type = new TypeToken<List<SubmissionResultsByUser>>() {}.getType();
+		Type type = new TypeToken<List<EnrichedSubmission>>() {}.getType();
 		return gson.fromJson( json, type );
 	}
 
@@ -220,14 +220,11 @@ public class UHuntAPIImpl implements UHuntAPI {
 		//		System.out.println( api.getSubmissionsByPidAndTime( Arrays.asList( 5189, 5194 ), 0, 2000000000 ).size() );
 		//		System.out.println( api.getSubmissionsByPidAndRank( 1040, 0, 200 ).size() );
 		//		System.out.println( api.getSubmissionRankListForPidAndUser( 148, 680464, 100, 100 ).size() );
-		//		System.out.println( api.getLiveSubmissions( 0 ).size() );
+		System.out.println( api.getLiveSubmissions( 0 ) );
 		//
 		//		System.out.println( api.getRanklist( 680464, 0, 1000 ).size() );
 		//		System.out.println( api.getRanklist( 1017523, 100 ).size() );
- 
-		int id = api.getUserId( "willmcgowan85" );
-		System.out.println( id );
-//		System.out.println( api.getRanklist( 1_196_000, 20000 ) );
+
 	}
 
 }

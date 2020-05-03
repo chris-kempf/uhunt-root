@@ -18,4 +18,14 @@ public class Submission {
 	private Language language;
 	private int subRank;
 
+	public void copyValues( Submission sub ) {
+		this.subId = sub.getSubId();
+		this.problemId = sub.getProblemId();
+		this.verdict = sub.getVerdict();
+		this.runTime = sub.getRunTime();
+		this.subTime = sub.getSubTime();
+		this.language = sub.getLanguage();
+		this.subRank = sub.getSubRank();
+	}
+
 }
