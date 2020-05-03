@@ -40,10 +40,16 @@ public class SubmissionTablePanel extends JPanel {
 
 	private UHuntModel model;
 	private TableDataProvider dataProvider;
+	private boolean deleteOnEveryUpdate;
 
 	public SubmissionTablePanel( UHuntModel model, TableDataProvider dataProvider ) {
+		this( model, dataProvider, false );
+	}
+
+	public SubmissionTablePanel( UHuntModel model, TableDataProvider dataProvider, boolean deleteOnEveryUpdate ) {
 		this.model = model;
 		this.dataProvider = dataProvider;
+		this.deleteOnEveryUpdate = deleteOnEveryUpdate;
 
 		initUI();
 	}
@@ -51,7 +57,7 @@ public class SubmissionTablePanel extends JPanel {
 	private void initUI() {
 		setLayout( new BorderLayout() );
 
-		JTable submissionTable = new JTable( new SubmissionTableModel( model, dataProvider ) );
+		JTable submissionTable = new JTable( new SubmissionTableModel( model, dataProvider, deleteOnEveryUpdate ) );
 		JScrollPane scroller = new JScrollPane( submissionTable );
 		add( scroller, BorderLayout.CENTER );
 	}
@@ -65,10 +71,12 @@ public class SubmissionTablePanel extends JPanel {
 		private List<EnrichedSubmission> submissions = new ArrayList<>();
 		private Map<Integer, EnrichedSubmission> pendingSubIdToSubmission = new HashMap<>();
 		private Set<Integer> entirelyDone = new HashSet<>();
+		private boolean deleteOnEveryUpdate;
 
-		public SubmissionTableModel( UHuntModel model, TableDataProvider dataProvider ) {
+		public SubmissionTableModel( UHuntModel model, TableDataProvider dataProvider, boolean deleteOnEveryUpdate ) {
 			this.model = model;
 			this.dataProvider = dataProvider;
+			this.deleteOnEveryUpdate = deleteOnEveryUpdate;
 
 			init();
 		}
@@ -84,7 +92,7 @@ public class SubmissionTablePanel extends JPanel {
 				if ( entirelyDone.contains( sub.getSubId() ) ) {
 					continue;
 				}
-				
+
 				if ( pendingSubIdToSubmission.containsKey( sub.getSubId() ) ) {
 					EnrichedSubmission original = pendingSubIdToSubmission.get( sub.getSubId() );
 					original.copyValues( sub );
@@ -161,11 +169,13 @@ public class SubmissionTablePanel extends JPanel {
 			}
 		}
 
-		private String getSubmittedElapsedTime( EnrichedSubmission sub ) {
+		private Object getSubmittedElapsedTime( EnrichedSubmission sub ) {
 			LocalDateTime now = LocalDateTime.now();
 			Duration dur = Duration.between( sub.getSubTime(), now );
 
-			if ( dur.toDays() > 0 ) {
+			if ( dur.toDays() > 15 ) {
+				return sub.getSubTime();
+			} else if ( dur.toDays() > 0 ) {
 				return dur.toDays() + " days";
 			} else if ( dur.toHours() > 0 ) {
 				return dur.toHours() + " hours";
@@ -177,6 +187,10 @@ public class SubmissionTablePanel extends JPanel {
 		}
 
 		private void processUpdates( List<EnrichedSubmission> updates ) {
+			if ( deleteOnEveryUpdate ) {
+				submissions.clear();
+			}
+
 			processSubmissions( updates );
 			this.fireTableDataChanged();
 		}

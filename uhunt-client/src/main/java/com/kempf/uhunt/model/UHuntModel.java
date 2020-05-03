@@ -1,6 +1,7 @@
 package com.kempf.uhunt.model;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Set;
 
 import com.kempf.uhunt.RanklistEntry;
@@ -8,8 +9,8 @@ import com.kempf.uhunt.SolvedProblemsByUser;
 import com.kempf.uhunt.SubmissionResultsByUser;
 import com.kempf.uhunt.client.UHuntAPI;
 import com.kempf.uhunt.client.UHuntAPISimpleFactory;
+import com.kempf.uhunt.service.UHuntService;
 
-import lombok.AccessLevel;
 import lombok.Getter;
 
 /**
@@ -21,7 +22,8 @@ public class UHuntModel {
 	private static final String uhuntName = "anacharsis";
 	private static final String lastUhunter = "willmcgowan85";
 
-	private UHuntAPI api = UHuntAPISimpleFactory.getUHuntAPI();	
+	private UHuntAPI api = UHuntAPISimpleFactory.getUHuntAPI();
+	private UHuntService service;
 	private UHuntUser user;
 	private SolvedProblemsByUser solvedProblems;
 	private ProblemDictionary problemDictionary;
@@ -30,8 +32,14 @@ public class UHuntModel {
 	private RanklistEntry lastPlace;
 	private Set<Integer> solvedPids;
 
-	public UHuntModel() throws NumberFormatException, IOException {
+	public UHuntModel( UHuntService service ) throws NumberFormatException, IOException {
+		this.service = service;
+
 		init();
+	}
+
+	public List<String> getRivals() {
+		return service.getRivals();
 	}
 
 	private void init() throws NumberFormatException, IOException {

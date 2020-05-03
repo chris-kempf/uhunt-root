@@ -5,6 +5,7 @@ import java.io.IOException;
 import javax.swing.SwingUtilities;
 
 import com.kempf.uhunt.model.UHuntModel;
+import com.kempf.uhunt.service.UHuntService;
 import com.kempf.uhunt.ui.UHuntUIMainFrame;
 
 /**
@@ -14,7 +15,7 @@ import com.kempf.uhunt.ui.UHuntUIMainFrame;
 public class UHuntClientDriver {
 
 	public static void main( String[] args ) throws NumberFormatException, IOException {
-		final UHuntModel model = new UHuntModel();
+		final UHuntModel model = new UHuntModel( new UHuntService() );
 
 		SwingUtilities.invokeLater( () -> new UHuntUIMainFrame( model ) );
 	}

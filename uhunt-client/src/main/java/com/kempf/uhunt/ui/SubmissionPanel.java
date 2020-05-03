@@ -11,6 +11,8 @@ import java.util.Set;
 import javax.swing.JPanel;
 
 import com.kempf.uhunt.EnrichedSubmission;
+import com.kempf.uhunt.Submission;
+import com.kempf.uhunt.SubmissionResultsByUser;
 import com.kempf.uhunt.client.UHuntAPI;
 import com.kempf.uhunt.model.UHuntModel;
 import com.kempf.uhunt.ui.SubmissionTablePanel.TableDataProvider;
@@ -34,32 +36,78 @@ public class SubmissionPanel extends JPanel {
 		setLayout( new GridLayout( 3, 1 ) );
 
 		add( new SubmissionTablePanel( model, new RealTimeSubmissionProvider( model.getApi() ) ) );
-		add( new SubmissionTablePanel( model, new UserSubmissionProvider( model.getApi() ) ) );
-		add( new SubmissionTablePanel( model, new UserSubmissionProvider( model.getApi() ) ) );
+		add( new SubmissionTablePanel( model, new UserSubmissionProvider( model, model.getRivals() ), true ) );
+		add( new SubmissionTablePanel( model, new UserSubmissionProvider( model, Collections.singletonList( "anacharsis" ) ), true ) );
 	}
 
-	private static class UserSubmissionProvider implements TableDataProvider {
+	private static class UserSubmissionProvider extends RealTimeSubmissionProvider {
 		private static final int POLLING_INTERVAL_MILLIS = 1000 * 60 * 10;
 
-		private UHuntAPI api;
+		private int[] userIds;
+		private long[] tokens;
 
-		public UserSubmissionProvider( UHuntAPI api ) {
-			this.api = api;
-		}
+		public UserSubmissionProvider( UHuntModel model, List<String> users ) {
+			super( model.getApi() );
 
-		@Override
-		public List<EnrichedSubmission> getInitialSubmissions() {
-			return Collections.emptyList();
-		}
+			userIds = new int[ users.size() ];
+			tokens = new long[ userIds.length ];
 
-		@Override
-		public List<EnrichedSubmission> getUpdates() {
-			return Collections.emptyList();
+			for ( int i = 0, lim = users.size(); i < lim; ++i ) {
+				try {
+					userIds[i] = api.getUserId( users.get( i ) );
+				} catch ( Throwable e ) {
+					e.printStackTrace();
+				}
+			}
 		}
 
 		@Override
 		public int getPollingIntervalInMillis() {
 			return POLLING_INTERVAL_MILLIS;
+		}
+
+		protected List<EnrichedSubmission> getSubsFromLastId() {
+			List<EnrichedSubmission> subs = new ArrayList<>();
+
+			for ( int i = 0; i < userIds.length; ++i ) {
+				try {
+					List<EnrichedSubmission> enriched = getEnrichedSubmissions( api.getSubmissions( userIds[i], 75 ), userIds[i] );
+					Collections.sort( subs, ( a, b ) -> b.getSubId() - a.getSubId() );
+
+					if ( enriched.size() > 0 ) {
+						tokens[i] = enriched.get( 0 ).getToken();
+					}
+					subs.addAll( enriched );
+				} catch ( IOException e ) {
+					e.printStackTrace();
+				}
+			}
+
+			return subs;
+		}
+
+		private List<EnrichedSubmission> getEnrichedSubmissions( SubmissionResultsByUser results, int userId ) {
+			List<EnrichedSubmission> subs = new ArrayList<>();
+
+			for ( Submission sub : results.getSubs() ) {
+				EnrichedSubmission enriched = new EnrichedSubmission();
+
+				enriched.setUvaName( results.getUname() );
+				enriched.setUname( results.getName() );
+				enriched.setUhuntId( userId );
+
+				enriched.setSubId( sub.getSubId() );
+				enriched.setProblemId( sub.getProblemId() );
+				enriched.setVerdict( sub.getVerdict() );
+				enriched.setRunTime( sub.getRunTime() );
+				enriched.setSubTime( sub.getSubTime() );
+				enriched.setLanguage( sub.getLanguage() );
+				enriched.setSubRank( sub.getSubRank() );
+
+				subs.add( enriched );
+			}
+
+			return subs;
 		}
 
 	}
@@ -68,8 +116,8 @@ public class SubmissionPanel extends JPanel {
 		private static final int POLLING_INTERVAL_MILLIS = 1000 * 2;
 		private static final int FIRST_LIVE_SUBS_REQUEST = 0;
 
-		private UHuntAPI api;
-		private long nextToken;
+		protected UHuntAPI api;
+		private long nextToken = FIRST_LIVE_SUBS_REQUEST;
 
 		public RealTimeSubmissionProvider( UHuntAPI api ) {
 			this.api = api;
@@ -77,7 +125,7 @@ public class SubmissionPanel extends JPanel {
 
 		@Override
 		public List<EnrichedSubmission> getInitialSubmissions() {
-			List<EnrichedSubmission> subs = getSubsFromLastId( FIRST_LIVE_SUBS_REQUEST );
+			List<EnrichedSubmission> subs = getSubsFromLastId();
 			Collections.sort( subs, ( a, b ) -> (int) ( b.getToken() - a.getToken() ) );
 
 			List<EnrichedSubmission> noDups = new ArrayList<>();
@@ -94,7 +142,7 @@ public class SubmissionPanel extends JPanel {
 
 		@Override
 		public List<EnrichedSubmission> getUpdates() {
-			return getSubsFromLastId( nextToken );
+			return getSubsFromLastId();
 		}
 
 		@Override
@@ -102,9 +150,9 @@ public class SubmissionPanel extends JPanel {
 			return POLLING_INTERVAL_MILLIS;
 		}
 
-		private List<EnrichedSubmission> getSubsFromLastId( long token ) {
+		protected List<EnrichedSubmission> getSubsFromLastId() {
 			try {
-				return processSubs( api.getLiveSubmissions( token ) );
+				return processSubs( api.getLiveSubmissions( nextToken ) );
 			} catch ( IOException e ) {
 				e.printStackTrace();
 				return Collections.emptyList();
