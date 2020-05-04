@@ -3,6 +3,7 @@ package com.kempf.uhunt.ui;
 import java.awt.BorderLayout;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -74,7 +75,7 @@ public class SubmissionTablePanel extends JPanel {
 		add( scroller, BorderLayout.CENTER );
 
 		TableColumnModel columnModel = submissionTable.getColumnModel();
-		int[] preferredWidths = new int[] { 27, 30, 225, 185, 70, 30, 25, 90 };
+		int[] preferredWidths = new int[] { 27, 30, 225, 185, 70, 30, 20, 90 };
 		for ( int i = 0; i < SubmissionTableModel.colNames.length; ++i ) {
 			columnModel.getColumn( i ).setPreferredWidth( preferredWidths[i] );
 		}
@@ -83,6 +84,8 @@ public class SubmissionTablePanel extends JPanel {
 	private static class SubmissionTableModel extends AbstractTableModel {
 		public static final String[] colNames = new String[] { "Status", "Num", "Title", "User (uhunt)", "Verdict", "Lang", "Time",
 				"Submitted" };
+
+		private static final DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern( "MM/dd/yy hh:mma" );
 
 		private UHuntModel model;
 		private TableDataProvider dataProvider;
@@ -204,7 +207,7 @@ public class SubmissionTablePanel extends JPanel {
 			Duration dur = Duration.between( sub.getSubTime(), now );
 
 			if ( dur.toDays() > 15 ) {
-				return sub.getSubTime();
+				return dateTimeFormat.format( sub.getSubTime() );
 			} else if ( dur.toDays() > 0 ) {
 				return dur.toDays() + " days";
 			} else if ( dur.toHours() > 0 ) {
