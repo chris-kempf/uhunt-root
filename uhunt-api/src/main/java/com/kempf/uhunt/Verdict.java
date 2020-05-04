@@ -17,7 +17,7 @@ public enum Verdict {
 	TL( 50, "Time limit" ),
 	MemoryLimit( 60, "Memory limit" ),
 	WA( 70, "Wrong answer" ),
-	PE( 80, "Presentation error" ),
+	PE( 80, "Presentation E" ),
 	AC( 90, "Accepted" ),
 	Unknown( 500, "Unknown" );
 

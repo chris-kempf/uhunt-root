@@ -75,7 +75,7 @@ public class SubmissionTablePanel extends JPanel {
 		add( scroller, BorderLayout.CENTER );
 
 		TableColumnModel columnModel = submissionTable.getColumnModel();
-		int[] preferredWidths = new int[] { 27, 30, 225, 185, 70, 30, 20, 90 };
+		int[] preferredWidths = new int[] { 27, 27, 225, 185, 70, 30, 18, 90 };
 		for ( int i = 0; i < SubmissionTableModel.colNames.length; ++i ) {
 			columnModel.getColumn( i ).setPreferredWidth( preferredWidths[i] );
 		}

@@ -3,12 +3,12 @@ package com.kempf.uhunt.model;
 import java.io.IOException;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
 
 import com.kempf.uhunt.RanklistEntry;
 import com.kempf.uhunt.SolvedProblemsByUser;
 import com.kempf.uhunt.SubmissionResultsByUser;
 import com.kempf.uhunt.client.UHuntAPI;
-import com.kempf.uhunt.client.UHuntAPISimpleFactory;
 import com.kempf.uhunt.service.UHuntService;
 
 import lombok.Getter;
@@ -22,7 +22,8 @@ public class UHuntModel {
 	private static final String uhuntName = "anacharsis";
 	private static final String lastUhunter = "willmcgowan85";
 
-	private UHuntAPI api = UHuntAPISimpleFactory.getUHuntAPI();
+	private CountDownLatch countDown;
+	private UHuntAPI api = new PoolBackedUHuntAPI( 10 );
 	private UHuntService service;
 	private UHuntUser user;
 	private SolvedProblemsByUser solvedProblems;
@@ -32,7 +33,7 @@ public class UHuntModel {
 	private RanklistEntry lastPlace;
 	private Set<Integer> solvedPids;
 
-	public UHuntModel( UHuntService service ) throws NumberFormatException, IOException {
+	public UHuntModel( UHuntService service ) throws NumberFormatException, IOException, InterruptedException {
 		this.service = service;
 
 		init();
@@ -42,16 +43,71 @@ public class UHuntModel {
 		return service.getRivals();
 	}
 
-	private void init() throws NumberFormatException, IOException {
+	private void init() throws NumberFormatException, IOException, InterruptedException {
 		int userId = api.getUserId( uhuntName );
-		solvedProblems = api.getSolvedPids( userId );
-		problemDictionary = new ProblemDictionary( api.getProblems() );
 
-		SubmissionResultsByUser subsByUser = api.getSubmissions( userId );
-		user = new UHuntUser( subsByUser.getName(), uhuntName, userId );
-		submissions = new UserSubmissionModel( subsByUser );
-		userRank = api.getRanklist( userId, 0, 0 ).get( 0 );
-		solvedPids = api.getSolvedPids( userId ).getSolvedPids();
-		lastPlace = api.getRanklist( api.getUserId( lastUhunter ), 0, 0 ).get( 0 );
+		countDown = new CountDownLatch( 5 );
+
+		new Thread( () -> loadUserAndSubmissions( userId ) ).start();
+		new Thread( () -> loadProblemDictionary() ).start();
+		new Thread( () -> loadUserRank( userId ) ).start();
+		new Thread( () -> loadSolvedPids( userId ) ).start();
+		new Thread( () -> loadLastPlace() ).start();
+
+		countDown.await();
+	}
+
+	private void loadProblemDictionary() {
+		try {
+			problemDictionary = new ProblemDictionary( api.getProblems() );
+		} catch ( Throwable t ) {
+			t.printStackTrace();
+		} finally {
+			countDown.countDown();
+		}
+	}
+
+	private void loadLastPlace() {
+		try {
+			lastPlace = api.getRanklist( api.getUserId( lastUhunter ), 0, 0 ).get( 0 );
+		} catch ( Throwable t ) {
+			t.printStackTrace();
+		} finally {
+			countDown.countDown();
+		}
+	}
+
+	private void loadSolvedPids( int userId ) {
+		try {
+			solvedProblems = api.getSolvedPids( userId );
+			solvedPids = solvedProblems.getSolvedPids();
+		} catch ( Throwable t ) {
+			t.printStackTrace();
+		} finally {
+			countDown.countDown();
+		}
+	}
+
+	private void loadUserAndSubmissions( int userId ) {
+		try {
+			SubmissionResultsByUser subsByUser = api.getSubmissions( userId );
+			user = new UHuntUser( subsByUser.getName(), uhuntName, userId );
+			submissions = new UserSubmissionModel( subsByUser );
+		} catch ( Throwable t ) {
+			t.printStackTrace();
+		} finally {
+			countDown.countDown();
+		}
+	}
+
+	private void loadUserRank( int userId ) {
+		try {
+			userRank = api.getRanklist( userId, 0, 0 ).get( 0 );
+		} catch ( Throwable t ) {
+			t.printStackTrace();
+		} finally {
+			countDown.countDown();
+		}
+
 	}
 }

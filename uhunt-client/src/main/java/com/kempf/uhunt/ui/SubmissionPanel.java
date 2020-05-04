@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -81,7 +82,7 @@ public class SubmissionPanel extends JPanel {
 		private static final int DEFAULT_RECORDS_PER_USER = 75;
 
 		private int[] userIds;
-		private long[] tokens;
+
 		private int recordsPerUser;
 		private int extraRecordsToPull;
 
@@ -95,7 +96,6 @@ public class SubmissionPanel extends JPanel {
 			this.recordsPerUser = recordsPerUser;
 			extraRecordsToPull = recordsPerUser;
 			userIds = new int[ users.size() ];
-			tokens = new long[ userIds.length ];
 
 			for ( int i = 0, lim = users.size(); i < lim; ++i ) {
 				try {
@@ -118,22 +118,38 @@ public class SubmissionPanel extends JPanel {
 
 		protected List<EnrichedSubmission> getSubsFromLastId() {
 			List<EnrichedSubmission> subs = new ArrayList<>();
+			CountDownLatch latch = new CountDownLatch( userIds.length );
 
-			for ( int i = 0; i < userIds.length; ++i ) {
+			for ( int userId : userIds ) {
 				try {
-					List<EnrichedSubmission> enriched = getEnrichedSubmissions( api.getSubmissions( userIds[i], recordsPerUser ), userIds[i] );
-					Collections.sort( subs, ( a, b ) -> b.getSubId() - a.getSubId() );
-
-					if ( enriched.size() > 0 ) {
-						tokens[i] = enriched.get( 0 ).getToken();
-					}
-					subs.addAll( enriched );
-				} catch ( IOException e ) {
-					e.printStackTrace();
+					new Thread( () -> loadSubs( userId, subs, latch ) ).start();
+				} catch ( Throwable t ) {
+					t.printStackTrace();
 				}
 			}
 
+			try {
+				latch.await();
+			} catch ( InterruptedException e ) {
+
+			}
+			
 			return subs;
+		}
+
+		private void loadSubs( int userId, List<EnrichedSubmission> subs, CountDownLatch latch ) {
+			try {
+				List<EnrichedSubmission> enriched = getEnrichedSubmissions( api.getSubmissions( userId, recordsPerUser ), userId );
+				Collections.sort( subs, ( a, b ) -> b.getSubId() - a.getSubId() );
+
+				synchronized ( subs ) {
+					subs.addAll( enriched );
+				}
+			} catch ( Throwable t ) {
+				t.printStackTrace();
+			} finally {
+				latch.countDown();
+			}
 		}
 
 		private List<EnrichedSubmission> getEnrichedSubmissions( SubmissionResultsByUser results, int userId ) {
