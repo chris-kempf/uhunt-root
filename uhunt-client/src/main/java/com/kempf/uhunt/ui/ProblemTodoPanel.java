@@ -1,6 +1,10 @@
 package com.kempf.uhunt.ui;
 
+import java.awt.BorderLayout;
+
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 
 import com.kempf.uhunt.model.UHuntModel;
 
@@ -15,5 +19,14 @@ public class ProblemTodoPanel extends JPanel {
 
 	public ProblemTodoPanel( UHuntModel model ) {
 		this.model = model;
+		
+		init();
+	}
+
+	private void init() {
+		setLayout( new BorderLayout() );
+
+		JScrollPane scroller = new JScrollPane( new JTextArea( 200, 500 ) );
+		add( scroller, BorderLayout.CENTER );
 	}
 }

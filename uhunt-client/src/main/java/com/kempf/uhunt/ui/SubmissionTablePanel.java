@@ -15,6 +15,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.TableColumnModel;
 
 import com.kempf.uhunt.EnrichedSubmission;
 import com.kempf.uhunt.Verdict;
@@ -36,11 +37,16 @@ public class SubmissionTablePanel extends JPanel {
 
 		public int getPollingIntervalInMillis();
 
+		public default void retrieveMore() {
+
+		}
+
 	}
 
 	private UHuntModel model;
 	private TableDataProvider dataProvider;
 	private boolean deleteOnEveryUpdate;
+	private SubmissionTableModel tableModel;
 
 	public SubmissionTablePanel( UHuntModel model, TableDataProvider dataProvider ) {
 		this( model, dataProvider, false );
@@ -54,17 +60,29 @@ public class SubmissionTablePanel extends JPanel {
 		initUI();
 	}
 
+	public void refresh() {
+		if ( tableModel != null ) {
+			new Thread( () -> tableModel.refresh() ).start();
+		}
+	}
+
 	private void initUI() {
 		setLayout( new BorderLayout() );
 
-		JTable submissionTable = new JTable( new SubmissionTableModel( model, dataProvider, deleteOnEveryUpdate ) );
+		JTable submissionTable = new JTable( tableModel = new SubmissionTableModel( model, dataProvider, deleteOnEveryUpdate ) );
 		JScrollPane scroller = new JScrollPane( submissionTable );
 		add( scroller, BorderLayout.CENTER );
+
+		TableColumnModel columnModel = submissionTable.getColumnModel();
+		int[] preferredWidths = new int[] { 27, 30, 225, 185, 70, 30, 25, 90 };
+		for ( int i = 0; i < SubmissionTableModel.colNames.length; ++i ) {
+			columnModel.getColumn( i ).setPreferredWidth( preferredWidths[i] );
+		}
 	}
 
 	private static class SubmissionTableModel extends AbstractTableModel {
-		private static final String[] colNames = new String[] { "Status", "Problem #", "Title", "User (uhunt)", "Verdict", "Lang", "Time",
-				"Submitted", "Sub id" };
+		public static final String[] colNames = new String[] { "Status", "Num", "Title", "User (uhunt)", "Verdict", "Lang", "Time",
+				"Submitted" };
 
 		private UHuntModel model;
 		private TableDataProvider dataProvider;
@@ -72,6 +90,7 @@ public class SubmissionTablePanel extends JPanel {
 		private Map<Integer, EnrichedSubmission> pendingSubIdToSubmission = new HashMap<>();
 		private Set<Integer> entirelyDone = new HashSet<>();
 		private boolean deleteOnEveryUpdate;
+		private Object processLock = new Object();
 
 		public SubmissionTableModel( UHuntModel model, TableDataProvider dataProvider, boolean deleteOnEveryUpdate ) {
 			this.model = model;
@@ -87,27 +106,40 @@ public class SubmissionTablePanel extends JPanel {
 			new Thread( new SubmissionUpdater() ).start();
 		}
 
-		private void processSubmissions( List<EnrichedSubmission> latestSubmissions ) {
-			for ( EnrichedSubmission sub : latestSubmissions ) {
-				if ( entirelyDone.contains( sub.getSubId() ) ) {
-					continue;
-				}
+		public void refresh() {
+			List<EnrichedSubmission> updates = dataProvider.getUpdates();
 
-				if ( pendingSubIdToSubmission.containsKey( sub.getSubId() ) ) {
-					EnrichedSubmission original = pendingSubIdToSubmission.get( sub.getSubId() );
-					original.copyValues( sub );
-					pendingSubIdToSubmission.remove( sub.getSubId() );
-					entirelyDone.add( sub.getSubId() );
-				} else {
-					submissions.add( sub );
-
-					if ( sub.getVerdict() == Verdict.InQ || sub.getVerdict() == Verdict.InQueue ) {
-						pendingSubIdToSubmission.put( sub.getSubId(), sub );
-					}
-				}
+			if ( deleteOnEveryUpdate ) {
+				submissions.clear();
 			}
 
-			Collections.sort( submissions, ( a, b ) -> b.getSubId() - a.getSubId() );
+			processSubmissions( updates );
+			this.fireTableDataChanged();
+		}
+
+		private void processSubmissions( List<EnrichedSubmission> latestSubmissions ) {
+			synchronized ( processLock ) {
+				for ( EnrichedSubmission sub : latestSubmissions ) {
+					if ( entirelyDone.contains( sub.getSubId() ) ) {
+						continue;
+					}
+
+					if ( pendingSubIdToSubmission.containsKey( sub.getSubId() ) ) {
+						EnrichedSubmission original = pendingSubIdToSubmission.get( sub.getSubId() );
+						original.copyValues( sub );
+						pendingSubIdToSubmission.remove( sub.getSubId() );
+						entirelyDone.add( sub.getSubId() );
+					} else {
+						submissions.add( sub );
+
+						if ( sub.getVerdict() == Verdict.InQ || sub.getVerdict() == Verdict.InQueue ) {
+							pendingSubIdToSubmission.put( sub.getSubId(), sub );
+						}
+					}
+				}
+
+				Collections.sort( submissions, ( a, b ) -> b.getSubId() - a.getSubId() );
+			}
 		}
 
 		@Override
@@ -154,8 +186,6 @@ public class SubmissionTablePanel extends JPanel {
 					}
 				case 7 :
 					return getSubmittedElapsedTime( sub );
-				case 8 :
-					return sub.getSubId();
 				default:
 					return "";
 			}
@@ -186,15 +216,6 @@ public class SubmissionTablePanel extends JPanel {
 			}
 		}
 
-		private void processUpdates( List<EnrichedSubmission> updates ) {
-			if ( deleteOnEveryUpdate ) {
-				submissions.clear();
-			}
-
-			processSubmissions( updates );
-			this.fireTableDataChanged();
-		}
-
 		private class SubmissionUpdater implements Runnable {
 
 			@Override
@@ -202,7 +223,7 @@ public class SubmissionTablePanel extends JPanel {
 				try {
 					while ( true ) {
 						Thread.sleep( dataProvider.getPollingIntervalInMillis() );
-						processUpdates( dataProvider.getUpdates() );
+						refresh();
 					}
 				} catch ( InterruptedException e ) {
 					//no-op

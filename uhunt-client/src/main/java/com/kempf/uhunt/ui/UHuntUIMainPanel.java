@@ -4,6 +4,8 @@ import java.awt.BorderLayout;
 import java.awt.GridLayout;
 
 import javax.swing.JPanel;
+import javax.swing.JSplitPane;
+import javax.swing.SwingConstants;
 
 import com.kempf.uhunt.model.UHuntModel;
 
@@ -27,11 +29,10 @@ public class UHuntUIMainPanel extends JPanel {
 
 		add( new UserDashboardPanel( model ), BorderLayout.NORTH );
 
-		JPanel mainUI = new JPanel( new GridLayout( 1, 2 ) );
-		mainUI.add( new ProblemTodoPanel( model ) );
-		mainUI.add( new SubmissionPanel( model ) );
+		JSplitPane splitter = new JSplitPane( SwingConstants.VERTICAL, new ProblemTodoPanel( model ), new SubmissionPanel( model ) );
+		UIUtils.setDividerLocation( splitter, 0.3 );
 
-		add( mainUI, BorderLayout.CENTER );
+		add( splitter, BorderLayout.CENTER );
 	}
 
 }

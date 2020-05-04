@@ -1,5 +1,7 @@
 package com.kempf.uhunt.ui;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.GridLayout;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -8,7 +10,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
 
 import com.kempf.uhunt.EnrichedSubmission;
 import com.kempf.uhunt.Submission;
@@ -35,20 +41,59 @@ public class SubmissionPanel extends JPanel {
 	private void init() {
 		setLayout( new GridLayout( 3, 1 ) );
 
-		add( new SubmissionTablePanel( model, new RealTimeSubmissionProvider( model.getApi() ) ) );
-		add( new SubmissionTablePanel( model, new UserSubmissionProvider( model, model.getRivals() ), true ) );
-		add( new SubmissionTablePanel( model, new UserSubmissionProvider( model, Collections.singletonList( "anacharsis" ) ), true ) );
+		add( getSubmissionPanel( "Real-time submissions", new RealTimeSubmissionProvider( model.getApi() ), false, 0 ) );
+		add( getSubmissionPanel( "Rival's submissions", new UserSubmissionProvider( model, model.getRivals() ), true, 100 ) );
+		add( getSubmissionPanel( "User's submissions", new UserSubmissionProvider( model, Collections.singletonList( "anacharsis" ) ), true, 100 ) );
+	}
+
+	private JPanel getSubmissionPanel( String title, final TableDataProvider dataProvider, boolean deleteOnUpdate, int nextDownloadSize ) {
+		JPanel panel = new JPanel( new BorderLayout() );
+		SubmissionTablePanel submissionPanel = new SubmissionTablePanel( model, dataProvider, deleteOnUpdate );
+		panel.add( submissionPanel, BorderLayout.CENTER );
+
+		JPanel controlPanel = new JPanel( new BorderLayout() );
+		JPanel controls = new JPanel( new GridLayout( 1, 2 ) );
+
+		JButton refresh = new JButton( "Refresh" );
+		refresh.addActionListener( ( ae ) -> submissionPanel.refresh() );
+		controls.add( refresh );
+
+		JButton more = new JButton( "More subs" );
+		more.addActionListener( ( ae ) -> {
+			dataProvider.retrieveMore();
+			submissionPanel.refresh();
+		} );
+		controls.add( more );
+
+		controlPanel.add( controls, BorderLayout.EAST );
+		panel.add( controlPanel, BorderLayout.NORTH );
+
+		panel.setBorder( BorderFactory.createCompoundBorder( new EmptyBorder( 8, 8, 7, 7 ),
+				BorderFactory.createCompoundBorder(
+						new TitledBorder( BorderFactory.createMatteBorder( 2, 2, 2, 2, new Color( 13, 140, 198 ) ), title ),
+						new EmptyBorder( 4, 6, 4, 6 ) ) ) );
+
+		return panel;
 	}
 
 	private static class UserSubmissionProvider extends RealTimeSubmissionProvider {
 		private static final int POLLING_INTERVAL_MILLIS = 1000 * 60 * 10;
+		private static final int DEFAULT_RECORDS_PER_USER = 75;
 
 		private int[] userIds;
 		private long[] tokens;
+		private int recordsPerUser;
+		private int extraRecordsToPull;
 
 		public UserSubmissionProvider( UHuntModel model, List<String> users ) {
+			this( model, users, DEFAULT_RECORDS_PER_USER );
+		}
+
+		public UserSubmissionProvider( UHuntModel model, List<String> users, int recordsPerUser ) {
 			super( model.getApi() );
 
+			this.recordsPerUser = recordsPerUser;
+			extraRecordsToPull = recordsPerUser;
 			userIds = new int[ users.size() ];
 			tokens = new long[ userIds.length ];
 
@@ -66,12 +111,17 @@ public class SubmissionPanel extends JPanel {
 			return POLLING_INTERVAL_MILLIS;
 		}
 
+		@Override
+		public void retrieveMore() {
+			recordsPerUser += extraRecordsToPull;
+		}
+
 		protected List<EnrichedSubmission> getSubsFromLastId() {
 			List<EnrichedSubmission> subs = new ArrayList<>();
 
 			for ( int i = 0; i < userIds.length; ++i ) {
 				try {
-					List<EnrichedSubmission> enriched = getEnrichedSubmissions( api.getSubmissions( userIds[i], 75 ), userIds[i] );
+					List<EnrichedSubmission> enriched = getEnrichedSubmissions( api.getSubmissions( userIds[i], recordsPerUser ), userIds[i] );
 					Collections.sort( subs, ( a, b ) -> b.getSubId() - a.getSubId() );
 
 					if ( enriched.size() > 0 ) {
