@@ -19,7 +19,7 @@ public class ProblemTodoPanel extends JPanel {
 
 	public ProblemTodoPanel( UHuntModel model ) {
 		this.model = model;
-		
+
 		init();
 	}
 
@@ -29,4 +29,11 @@ public class ProblemTodoPanel extends JPanel {
 		JScrollPane scroller = new JScrollPane( new JTextArea( 200, 500 ) );
 		add( scroller, BorderLayout.CENTER );
 	}
+
+	private JPanel getProblemTodoPanel() {
+		JPanel todo = new JPanel();
+
+		return todo;
+	}
+
 }

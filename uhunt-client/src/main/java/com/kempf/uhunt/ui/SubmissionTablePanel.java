@@ -1,6 +1,7 @@
 package com.kempf.uhunt.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -12,10 +13,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.SwingConstants;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
 
 import com.kempf.uhunt.EnrichedSubmission;
@@ -75,9 +80,39 @@ public class SubmissionTablePanel extends JPanel {
 		add( scroller, BorderLayout.CENTER );
 
 		TableColumnModel columnModel = submissionTable.getColumnModel();
-		int[] preferredWidths = new int[] { 27, 27, 225, 185, 70, 30, 18, 90 };
+		int[] preferredWidths = new int[] { 13, 27, 225, 185, 70, 30, 18, 90 };
 		for ( int i = 0; i < SubmissionTableModel.colNames.length; ++i ) {
 			columnModel.getColumn( i ).setPreferredWidth( preferredWidths[i] );
+		}
+
+		columnModel.getColumn( 0 ).setCellRenderer( new ImageRenderer() );
+	}
+
+	private class ImageRenderer extends DefaultTableCellRenderer {
+		private JLabel label;
+		private ImageIcon solved;
+		private ImageIcon failed;
+		private ImageIcon notAttempted;
+
+		public ImageRenderer() {
+			solved = new ImageIcon( "src/main/resources/checkbox_yes.png" );
+			failed = new ImageIcon( "src/main/resources/checkbox_no.png" );
+			notAttempted = new ImageIcon( "src/main/resources/checkbox_empty.png" );
+			label = new JLabel( solved, SwingConstants.CENTER );
+		}
+
+		public Component getTableCellRendererComponent( JTable table, Object value, boolean isSelected,
+				boolean hasFocus, int row, int column ) {
+
+			switch ( value.toString() ) {
+				case "S" :
+					label.setIcon( solved );
+					break;
+				case "NA" :
+					label.setIcon( notAttempted );
+			}
+
+			return label;
 		}
 	}
 
@@ -105,8 +140,16 @@ public class SubmissionTablePanel extends JPanel {
 
 		private void init() {
 			processSubmissions( dataProvider.getInitialSubmissions() );
-
 			new Thread( new SubmissionUpdater() ).start();
+		}
+
+		@Override
+		public Class<?> getColumnClass( int col ) {
+			if ( col == 0 ) {
+				return ImageIcon.class.getClass();
+			}
+
+			return super.getColumnClass( col );
 		}
 
 		public void refresh() {
@@ -194,11 +237,11 @@ public class SubmissionTablePanel extends JPanel {
 			}
 		}
 
-		private String getStatus( EnrichedSubmission sub ) {
+		private Object getStatus( EnrichedSubmission sub ) {
 			if ( model.getSolvedPids().contains( sub.getProblemId() ) ) {
-				return "Solved";
+				return "S";
 			} else {
-				return "";
+				return "NA";
 			}
 		}
 

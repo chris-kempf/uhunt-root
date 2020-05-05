@@ -12,8 +12,11 @@ import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 
 import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 
@@ -133,7 +136,7 @@ public class SubmissionPanel extends JPanel {
 			} catch ( InterruptedException e ) {
 
 			}
-			
+
 			return subs;
 		}
 
