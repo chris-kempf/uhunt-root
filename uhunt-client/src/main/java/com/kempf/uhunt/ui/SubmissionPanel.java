@@ -12,11 +12,8 @@ import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 
 import javax.swing.BorderFactory;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 
@@ -143,7 +140,6 @@ public class SubmissionPanel extends JPanel {
 		private void loadSubs( int userId, List<EnrichedSubmission> subs, CountDownLatch latch ) {
 			try {
 				List<EnrichedSubmission> enriched = getEnrichedSubmissions( api.getSubmissions( userId, recordsPerUser ), userId );
-				Collections.sort( subs, ( a, b ) -> b.getSubId() - a.getSubId() );
 
 				synchronized ( subs ) {
 					subs.addAll( enriched );

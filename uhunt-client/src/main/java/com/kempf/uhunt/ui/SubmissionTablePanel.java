@@ -1,7 +1,9 @@
 package com.kempf.uhunt.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
+import java.awt.Font;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -49,6 +51,8 @@ public class SubmissionTablePanel extends JPanel {
 
 	}
 
+	private static final Color DARK_GREEN = new Color( 0, 153, 0 );
+
 	private UHuntModel model;
 	private TableDataProvider dataProvider;
 	private boolean deleteOnEveryUpdate;
@@ -80,44 +84,156 @@ public class SubmissionTablePanel extends JPanel {
 		add( scroller, BorderLayout.CENTER );
 
 		TableColumnModel columnModel = submissionTable.getColumnModel();
-		int[] preferredWidths = new int[] { 13, 27, 225, 185, 70, 30, 18, 90 };
+		int[] preferredWidths = new int[] { 8, 27, 215, 215, 70, 30, 18, 90 };
 		for ( int i = 0; i < SubmissionTableModel.colNames.length; ++i ) {
 			columnModel.getColumn( i ).setPreferredWidth( preferredWidths[i] );
 		}
 
 		columnModel.getColumn( 0 ).setCellRenderer( new ImageRenderer() );
+		columnModel.getColumn( 1 ).setCellRenderer( new ProblemNumberRenderer( model ) );
+		columnModel.getColumn( 3 ).setCellRenderer( new UserNameRenderer() );
+		columnModel.getColumn( 4 ).setCellRenderer( new VerdictRenderer() );
 	}
 
-	private class ImageRenderer extends DefaultTableCellRenderer {
+	private static class UserNameRenderer extends DefaultTableCellRenderer {
+		private JLabel label;
+
+		public UserNameRenderer() {
+			label = new JLabel();
+
+			Font font = label.getFont();
+			label.setFont( font.deriveFont( font.getStyle() | Font.PLAIN ) );
+		}
+
+		public Component getTableCellRendererComponent( JTable table, Object value, boolean isSelected,
+				boolean hasFocus, int row, int column ) {
+
+			label.setText( value.toString() );
+			label.setForeground( Color.BLUE );
+			return label;
+		}
+
+	}
+
+	private static class VerdictRenderer extends DefaultTableCellRenderer {
+		private static final Color AC_GREEN = DARK_GREEN;
+		private static final Color PE_BROWN = new Color( 153, 102, 0 );
+		private static final Color CE_ORANGE = new Color( 255, 102, 0 );
+
+		private JLabel label;
+
+		public VerdictRenderer() {
+			label = new JLabel();
+
+			Font font = label.getFont();
+			label.setFont( font.deriveFont( font.getStyle() | Font.BOLD ) );
+		}
+
+		public Component getTableCellRendererComponent( JTable table, Object value, boolean isSelected,
+				boolean hasFocus, int row, int column ) {
+
+			Verdict verdict = (Verdict) value;
+			switch ( verdict ) {
+				case AC :
+					label.setForeground( AC_GREEN );
+					break;
+				case TL :
+					label.setForeground( Color.BLUE );
+					break;
+				case WA :
+					label.setForeground( Color.RED );
+					break;
+				case RE :
+					label.setForeground( Color.GRAY );
+					break;
+				case CE :
+					label.setForeground( CE_ORANGE );
+					break;
+				case PE :
+					label.setForeground( PE_BROWN );
+					break;
+				default:
+					label.setForeground( Color.BLACK );
+			}
+
+			label.setText( verdict.getDesc() );
+			return label;
+		}
+	}
+
+	private static class ProblemNumberRenderer extends DefaultTableCellRenderer {
+		private static final Color WITHIN_LAST_WEEK_GREEN = DARK_GREEN;
+
+		private UHuntModel model;
+		private JLabel label;
+
+		public ProblemNumberRenderer( UHuntModel model ) {
+			this.model = model;
+			label = new JLabel();
+
+			Font font = label.getFont();
+			label.setFont( font.deriveFont( font.getStyle() | Font.BOLD ) );
+		}
+
+		public Component getTableCellRendererComponent( JTable table, Object value, boolean isSelected,
+				boolean hasFocus, int row, int column ) {
+
+			EnrichedSubmission sub = (EnrichedSubmission) value;
+			LocalDateTime now = LocalDateTime.now();
+			Duration dur = Duration.between( sub.getSubTime(), now );
+
+			if ( dur.toHours() <= 48 ) {
+				label.setForeground( Color.RED );
+			} else if ( dur.toHours() <= 168 ) {
+				label.setForeground( WITHIN_LAST_WEEK_GREEN );
+			} else {
+				label.setForeground( Color.BLUE );
+			}
+
+			label.setText( String.valueOf( model.getProblemDictionary().getProblemForId( sub.getProblemId() ).getProblemNum() ) );
+			return label;
+		}
+
+	}
+
+	private static class ImageRenderer extends DefaultTableCellRenderer {
 		private JLabel label;
 		private ImageIcon solved;
 		private ImageIcon failed;
 		private ImageIcon notAttempted;
 
 		public ImageRenderer() {
-			solved = new ImageIcon( "src/main/resources/checkbox_yes.png" );
-			failed = new ImageIcon( "src/main/resources/checkbox_no.png" );
-			notAttempted = new ImageIcon( "src/main/resources/checkbox_empty.png" );
+			solved = new ImageIcon( "src/main/resources/green-check.jpg" );
+			failed = new ImageIcon( "src/main/resources/red-cross.jpg" );
+			notAttempted = new ImageIcon( "src/main/resources/blue-question.jpg" );
 			label = new JLabel( solved, SwingConstants.CENTER );
 		}
 
 		public Component getTableCellRendererComponent( JTable table, Object value, boolean isSelected,
 				boolean hasFocus, int row, int column ) {
 
-			switch ( value.toString() ) {
-				case "S" :
+			switch ( (SolvedState) value ) {
+				case Solved :
 					label.setIcon( solved );
 					break;
-				case "NA" :
+				case Failed :
+					label.setIcon( failed );
+					break;
+				case NotAttempted :
 					label.setIcon( notAttempted );
+					break;
 			}
 
 			return label;
 		}
 	}
 
+	private static enum SolvedState {
+		Solved, Failed, NotAttempted;
+	}
+
 	private static class SubmissionTableModel extends AbstractTableModel {
-		public static final String[] colNames = new String[] { "Status", "Num", "Title", "User (uhunt)", "Verdict", "Lang", "Time",
+		public static final String[] colNames = new String[] { "S", "Num", "Title", "User (uhunt)", "Verdict", "Lang", "Time",
 				"Submitted" };
 
 		private static final DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern( "MM/dd/yy hh:mma" );
@@ -215,13 +331,13 @@ public class SubmissionTablePanel extends JPanel {
 				case 0 :
 					return getStatus( sub );
 				case 1 :
-					return model.getProblemDictionary().getProblemForId( sub.getProblemId() ).getProblemNum();
+					return sub;
 				case 2 :
 					return model.getProblemDictionary().getProblemForId( sub.getProblemId() ).getTitle();
 				case 3 :
 					return sub.getUvaName() + " (" + sub.getUname() + ")";
 				case 4 :
-					return sub.getVerdict().getDesc();
+					return sub.getVerdict();
 				case 5 :
 					return sub.getLanguage().getDesc();
 				case 6 :
@@ -239,9 +355,11 @@ public class SubmissionTablePanel extends JPanel {
 
 		private Object getStatus( EnrichedSubmission sub ) {
 			if ( model.getSolvedPids().contains( sub.getProblemId() ) ) {
-				return "S";
+				return SolvedState.Solved;
+			} else if ( model.getFailedPids().contains( sub.getProblemId() ) ) {
+				return SolvedState.Failed;
 			} else {
-				return "NA";
+				return SolvedState.NotAttempted;
 			}
 		}
 

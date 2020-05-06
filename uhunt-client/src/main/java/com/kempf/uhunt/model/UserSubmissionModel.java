@@ -24,6 +24,10 @@ public class UserSubmissionModel {
 		init( subs );
 	}
 
+	public Submission[] getAllSubmissions() {
+		return subsOrderedBySubmissionDateDesc;
+	}
+
 	public List<Submission> getSubmissionsForProblem( int problemId ) {
 		return problemToSubs.getOrDefault( problemId, Collections.emptyList() );
 	}
@@ -45,5 +49,6 @@ public class UserSubmissionModel {
 				.collect( Collectors.groupingBy( Submission::getLanguage ) );
 		languageToSubs.values()
 				.forEach( s -> Collections.sort( s, ( a, b ) -> b.getSubId() - a.getSubId() ) );
+
 	}
 }

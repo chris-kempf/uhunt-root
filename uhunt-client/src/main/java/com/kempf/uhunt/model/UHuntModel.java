@@ -1,9 +1,11 @@
 package com.kempf.uhunt.model;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
+import java.util.stream.Collectors;
 
 import com.kempf.uhunt.RanklistEntry;
 import com.kempf.uhunt.SolvedProblemsByUser;
@@ -32,6 +34,7 @@ public class UHuntModel {
 	private RanklistEntry userRank;
 	private RanklistEntry lastPlace;
 	private Set<Integer> solvedPids;
+	private Set<Integer> failedPids;
 
 	public UHuntModel( UHuntService service ) throws NumberFormatException, IOException, InterruptedException {
 		this.service = service;
@@ -55,6 +58,11 @@ public class UHuntModel {
 		new Thread( () -> loadLastPlace() ).start();
 
 		countDown.await();
+
+		failedPids = Arrays.stream( submissions.getAllSubmissions() )
+				.map( s -> s.getProblemId() )
+				.collect( Collectors.toSet() );
+		failedPids.removeAll( solvedPids );
 	}
 
 	private void loadProblemDictionary() {
