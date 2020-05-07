@@ -22,7 +22,7 @@ import com.kempf.uhunt.Submission;
 import com.kempf.uhunt.SubmissionResultsByUser;
 import com.kempf.uhunt.client.UHuntAPI;
 import com.kempf.uhunt.model.UHuntModel;
-import com.kempf.uhunt.ui.SubmissionTablePanel.TableDataProvider;
+import com.kempf.uhunt.ui.SubmissionTablePanel.SubmissionDataProvider;
 
 /**
   * @since May 2, 2020
@@ -47,7 +47,7 @@ public class SubmissionPanel extends JPanel {
 		add( getSubmissionPanel( "User's submissions", new UserSubmissionProvider( model, Collections.singletonList( "anacharsis" ) ), true, 100 ) );
 	}
 
-	private JPanel getSubmissionPanel( String title, final TableDataProvider dataProvider, boolean deleteOnUpdate, int nextDownloadSize ) {
+	private JPanel getSubmissionPanel( String title, final SubmissionDataProvider dataProvider, boolean deleteOnUpdate, int nextDownloadSize ) {
 		JPanel panel = new JPanel( new BorderLayout() );
 		SubmissionTablePanel submissionPanel = new SubmissionTablePanel( model, dataProvider, deleteOnUpdate );
 		panel.add( submissionPanel, BorderLayout.CENTER );
@@ -177,7 +177,7 @@ public class SubmissionPanel extends JPanel {
 
 	}
 
-	private static class RealTimeSubmissionProvider implements TableDataProvider {
+	private static class RealTimeSubmissionProvider implements SubmissionDataProvider {
 		private static final int POLLING_INTERVAL_MILLIS = 1000 * 2;
 		private static final int FIRST_LIVE_SUBS_REQUEST = 0;
 

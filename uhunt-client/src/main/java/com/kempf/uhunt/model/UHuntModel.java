@@ -1,12 +1,17 @@
 package com.kempf.uhunt.model;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.stream.Collectors;
 
+import com.kempf.uhunt.Problem;
 import com.kempf.uhunt.RanklistEntry;
 import com.kempf.uhunt.SolvedProblemsByUser;
 import com.kempf.uhunt.SubmissionResultsByUser;
@@ -35,6 +40,7 @@ public class UHuntModel {
 	private RanklistEntry lastPlace;
 	private Set<Integer> solvedPids;
 	private Set<Integer> failedPids;
+	private Map<String, List<Problem>> rivalToSolvedProblems = new HashMap<>();
 
 	public UHuntModel( UHuntService service ) throws NumberFormatException, IOException, InterruptedException {
 		this.service = service;
@@ -44,6 +50,34 @@ public class UHuntModel {
 
 	public List<String> getRivals() {
 		return service.getRivals();
+	}
+
+	public List<Problem> getProblemsSolvedByRival( String rival ) {
+		try {
+			if ( !rivalToSolvedProblems.containsKey( rival ) ) {
+				int userId = api.getUserId( rival );
+
+				Set<Integer> rivalSolvedPids = api.getSolvedPids( userId ).getSolvedPids();
+				rivalSolvedPids.removeAll( solvedPids );
+
+				rivalToSolvedProblems.put( rival, problemDictionary.getProblemsForPids( rivalSolvedPids ) );
+			}
+
+			return rivalToSolvedProblems.get( rival );
+		} catch ( Throwable t ) {
+			t.printStackTrace();
+			return Collections.emptyList();
+		}
+	}
+
+	public SolvedState getSolvedState( int problemId ) {
+		if ( getSolvedPids().contains( problemId ) ) {
+			return SolvedState.Solved;
+		} else if ( getFailedPids().contains( problemId ) ) {
+			return SolvedState.Failed;
+		} else {
+			return SolvedState.NotAttempted;
+		}
 	}
 
 	private void init() throws NumberFormatException, IOException, InterruptedException {

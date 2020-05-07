@@ -1,8 +1,8 @@
 package com.kempf.uhunt.model;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -35,6 +35,10 @@ public class ProblemDictionary {
 
 	public Problem getProblemForNum( int problemNum ) {
 		return numberToProblem.get( problemNum );
+	}
+
+	public List<Problem> getProblemsForPids( Set<Integer> pids ) {
+		return idToProblem.values().stream().filter( p -> pids.contains( p.getProblemId() ) ).collect( Collectors.toList() );
 	}
 
 	private void init( List<Problem> ps ) {

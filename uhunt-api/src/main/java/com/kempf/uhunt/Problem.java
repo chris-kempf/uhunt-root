@@ -1,13 +1,16 @@
 package com.kempf.uhunt;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
   * @since Feb 8, 2018
   * @author anacharis
   */
 @Data
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Problem {
+	@EqualsAndHashCode.Include
 	private int problemId;
 	private int problemNum;
 	private String title;

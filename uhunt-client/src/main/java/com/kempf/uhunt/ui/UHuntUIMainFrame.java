@@ -22,7 +22,7 @@ public class UHuntUIMainFrame extends JFrame {
 
 	private void initLayout() {
 		setDefaultCloseOperation( JFrame.EXIT_ON_CLOSE );
-		setSize( 1300, 800 );
+		setSize( 1600, 800 );
 
 		getContentPane().add( new UHuntUIMainPanel( model ) );
 		setVisible( true );

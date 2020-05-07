@@ -15,12 +15,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.SwingConstants;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumnModel;
@@ -28,6 +26,8 @@ import javax.swing.table.TableColumnModel;
 import com.kempf.uhunt.EnrichedSubmission;
 import com.kempf.uhunt.Verdict;
 import com.kempf.uhunt.model.UHuntModel;
+import com.kempf.uhunt.ui.renderer.SolvedStateRenderer;
+import com.kempf.uhunt.ui.renderer.VerdictRenderer;
 
 /**
   * @since May 2, 2020
@@ -37,7 +37,7 @@ import com.kempf.uhunt.model.UHuntModel;
 @SuppressWarnings( "serial" )
 public class SubmissionTablePanel extends JPanel {
 
-	public static interface TableDataProvider {
+	public static interface SubmissionDataProvider {
 
 		public List<EnrichedSubmission> getInitialSubmissions();
 
@@ -54,15 +54,15 @@ public class SubmissionTablePanel extends JPanel {
 	private static final Color DARK_GREEN = new Color( 0, 153, 0 );
 
 	private UHuntModel model;
-	private TableDataProvider dataProvider;
+	private SubmissionDataProvider dataProvider;
 	private boolean deleteOnEveryUpdate;
 	private SubmissionTableModel tableModel;
 
-	public SubmissionTablePanel( UHuntModel model, TableDataProvider dataProvider ) {
+	public SubmissionTablePanel( UHuntModel model, SubmissionDataProvider dataProvider ) {
 		this( model, dataProvider, false );
 	}
 
-	public SubmissionTablePanel( UHuntModel model, TableDataProvider dataProvider, boolean deleteOnEveryUpdate ) {
+	public SubmissionTablePanel( UHuntModel model, SubmissionDataProvider dataProvider, boolean deleteOnEveryUpdate ) {
 		this.model = model;
 		this.dataProvider = dataProvider;
 		this.deleteOnEveryUpdate = deleteOnEveryUpdate;
@@ -89,7 +89,7 @@ public class SubmissionTablePanel extends JPanel {
 			columnModel.getColumn( i ).setPreferredWidth( preferredWidths[i] );
 		}
 
-		columnModel.getColumn( 0 ).setCellRenderer( new ImageRenderer() );
+		columnModel.getColumn( 0 ).setCellRenderer( new SolvedStateRenderer() );
 		columnModel.getColumn( 1 ).setCellRenderer( new ProblemNumberRenderer( model ) );
 		columnModel.getColumn( 3 ).setCellRenderer( new UserNameRenderer() );
 		columnModel.getColumn( 4 ).setCellRenderer( new VerdictRenderer() );
@@ -113,52 +113,6 @@ public class SubmissionTablePanel extends JPanel {
 			return label;
 		}
 
-	}
-
-	private static class VerdictRenderer extends DefaultTableCellRenderer {
-		private static final Color AC_GREEN = DARK_GREEN;
-		private static final Color PE_BROWN = new Color( 153, 102, 0 );
-		private static final Color CE_ORANGE = new Color( 255, 102, 0 );
-
-		private JLabel label;
-
-		public VerdictRenderer() {
-			label = new JLabel();
-
-			Font font = label.getFont();
-			label.setFont( font.deriveFont( font.getStyle() | Font.BOLD ) );
-		}
-
-		public Component getTableCellRendererComponent( JTable table, Object value, boolean isSelected,
-				boolean hasFocus, int row, int column ) {
-
-			Verdict verdict = (Verdict) value;
-			switch ( verdict ) {
-				case AC :
-					label.setForeground( AC_GREEN );
-					break;
-				case TL :
-					label.setForeground( Color.BLUE );
-					break;
-				case WA :
-					label.setForeground( Color.RED );
-					break;
-				case RE :
-					label.setForeground( Color.GRAY );
-					break;
-				case CE :
-					label.setForeground( CE_ORANGE );
-					break;
-				case PE :
-					label.setForeground( PE_BROWN );
-					break;
-				default:
-					label.setForeground( Color.BLACK );
-			}
-
-			label.setText( verdict.getDesc() );
-			return label;
-		}
 	}
 
 	private static class ProblemNumberRenderer extends DefaultTableCellRenderer {
@@ -196,42 +150,6 @@ public class SubmissionTablePanel extends JPanel {
 
 	}
 
-	private static class ImageRenderer extends DefaultTableCellRenderer {
-		private JLabel label;
-		private ImageIcon solved;
-		private ImageIcon failed;
-		private ImageIcon notAttempted;
-
-		public ImageRenderer() {
-			solved = new ImageIcon( "src/main/resources/green-check.jpg" );
-			failed = new ImageIcon( "src/main/resources/red-cross.jpg" );
-			notAttempted = new ImageIcon( "src/main/resources/blue-question.jpg" );
-			label = new JLabel( solved, SwingConstants.CENTER );
-		}
-
-		public Component getTableCellRendererComponent( JTable table, Object value, boolean isSelected,
-				boolean hasFocus, int row, int column ) {
-
-			switch ( (SolvedState) value ) {
-				case Solved :
-					label.setIcon( solved );
-					break;
-				case Failed :
-					label.setIcon( failed );
-					break;
-				case NotAttempted :
-					label.setIcon( notAttempted );
-					break;
-			}
-
-			return label;
-		}
-	}
-
-	private static enum SolvedState {
-		Solved, Failed, NotAttempted;
-	}
-
 	private static class SubmissionTableModel extends AbstractTableModel {
 		public static final String[] colNames = new String[] { "S", "Num", "Title", "User (uhunt)", "Verdict", "Lang", "Time",
 				"Submitted" };
@@ -239,14 +157,14 @@ public class SubmissionTablePanel extends JPanel {
 		private static final DateTimeFormatter dateTimeFormat = DateTimeFormatter.ofPattern( "MM/dd/yy hh:mma" );
 
 		private UHuntModel model;
-		private TableDataProvider dataProvider;
+		private SubmissionDataProvider dataProvider;
 		private List<EnrichedSubmission> submissions = new ArrayList<>();
 		private Map<Integer, EnrichedSubmission> pendingSubIdToSubmission = new HashMap<>();
 		private Set<Integer> entirelyDone = new HashSet<>();
 		private boolean deleteOnEveryUpdate;
 		private Object processLock = new Object();
 
-		public SubmissionTableModel( UHuntModel model, TableDataProvider dataProvider, boolean deleteOnEveryUpdate ) {
+		public SubmissionTableModel( UHuntModel model, SubmissionDataProvider dataProvider, boolean deleteOnEveryUpdate ) {
 			this.model = model;
 			this.dataProvider = dataProvider;
 			this.deleteOnEveryUpdate = deleteOnEveryUpdate;
@@ -257,15 +175,6 @@ public class SubmissionTablePanel extends JPanel {
 		private void init() {
 			processSubmissions( dataProvider.getInitialSubmissions() );
 			new Thread( new SubmissionUpdater() ).start();
-		}
-
-		@Override
-		public Class<?> getColumnClass( int col ) {
-			if ( col == 0 ) {
-				return ImageIcon.class.getClass();
-			}
-
-			return super.getColumnClass( col );
 		}
 
 		public void refresh() {
@@ -329,7 +238,7 @@ public class SubmissionTablePanel extends JPanel {
 
 			switch ( col ) {
 				case 0 :
-					return getStatus( sub );
+					return model.getSolvedState( sub.getProblemId() );
 				case 1 :
 					return sub;
 				case 2 :
@@ -350,16 +259,6 @@ public class SubmissionTablePanel extends JPanel {
 					return getSubmittedElapsedTime( sub );
 				default:
 					return "";
-			}
-		}
-
-		private Object getStatus( EnrichedSubmission sub ) {
-			if ( model.getSolvedPids().contains( sub.getProblemId() ) ) {
-				return SolvedState.Solved;
-			} else if ( model.getFailedPids().contains( sub.getProblemId() ) ) {
-				return SolvedState.Failed;
-			} else {
-				return SolvedState.NotAttempted;
 			}
 		}
 

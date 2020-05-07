@@ -1,7 +1,6 @@
 package com.kempf.uhunt.ui;
 
 import java.awt.BorderLayout;
-import java.awt.GridLayout;
 
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
@@ -29,8 +28,8 @@ public class UHuntUIMainPanel extends JPanel {
 
 		add( new UserDashboardPanel( model ), BorderLayout.NORTH );
 
-		JSplitPane splitter = new JSplitPane( SwingConstants.VERTICAL, new ProblemTodoPanel( model ), new SubmissionPanel( model ) );
-		UIUtils.setDividerLocation( splitter, 0.3 );
+		JSplitPane splitter = new JSplitPane( SwingConstants.VERTICAL, new ProblemInvestigationPanel( model ), new SubmissionPanel( model ) );
+		UIUtils.setDividerLocation( splitter, 0.45 );
 
 		add( splitter, BorderLayout.CENTER );
 	}
