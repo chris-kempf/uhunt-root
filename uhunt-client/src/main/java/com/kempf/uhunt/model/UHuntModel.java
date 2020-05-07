@@ -1,7 +1,6 @@
 package com.kempf.uhunt.model;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -16,6 +15,8 @@ import com.kempf.uhunt.RanklistEntry;
 import com.kempf.uhunt.SolvedProblemsByUser;
 import com.kempf.uhunt.SubmissionResultsByUser;
 import com.kempf.uhunt.client.UHuntAPI;
+import com.kempf.uhunt.model.pdf.PdfProblemDisplayer;
+import com.kempf.uhunt.model.pdf.ProblemDisplayer;
 import com.kempf.uhunt.service.UHuntService;
 
 import lombok.Getter;
@@ -26,6 +27,9 @@ import lombok.Getter;
   */
 @Getter
 public class UHuntModel {
+	public static final String PDF_VIEWING_APP = "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe";
+	public static final String PDF_ROOT = "D:\\UVA\\raw-problem-stmts\\";
+	
 	private static final String uhuntName = "anacharsis";
 	private static final String lastUhunter = "willmcgowan85";
 
@@ -41,6 +45,7 @@ public class UHuntModel {
 	private Set<Integer> solvedPids;
 	private Set<Integer> failedPids;
 	private Map<String, List<Problem>> rivalToSolvedProblems = new HashMap<>();
+	private ProblemDisplayer problemDisplayer;
 
 	public UHuntModel( UHuntService service ) throws NumberFormatException, IOException, InterruptedException {
 		this.service = service;
@@ -50,6 +55,10 @@ public class UHuntModel {
 
 	public List<String> getRivals() {
 		return service.getRivals();
+	}
+
+	public void openPdf( int problemId ) {
+
 	}
 
 	public List<Problem> getProblemsSolvedByRival( String rival ) {
@@ -97,6 +106,8 @@ public class UHuntModel {
 				.map( s -> s.getProblemId() )
 				.collect( Collectors.toSet() );
 		failedPids.removeAll( solvedPids );
+
+		problemDisplayer = new PdfProblemDisplayer( PDF_VIEWING_APP, PDF_ROOT );
 	}
 
 	private void loadProblemDictionary() {
