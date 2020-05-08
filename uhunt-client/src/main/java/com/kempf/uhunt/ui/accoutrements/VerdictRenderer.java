@@ -1,4 +1,4 @@
-package com.kempf.uhunt.ui.renderer;
+package com.kempf.uhunt.ui.accoutrements;
 
 import java.awt.Color;
 import java.awt.Component;

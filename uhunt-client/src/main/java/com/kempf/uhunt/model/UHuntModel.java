@@ -29,7 +29,7 @@ import lombok.Getter;
 public class UHuntModel {
 	public static final String PDF_VIEWING_APP = "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe";
 	public static final String PDF_ROOT = "D:\\UVA\\raw-problem-stmts\\";
-	
+
 	private static final String uhuntName = "anacharsis";
 	private static final String lastUhunter = "willmcgowan85";
 
@@ -58,7 +58,7 @@ public class UHuntModel {
 	}
 
 	public void openPdf( int problemId ) {
-
+		problemDisplayer.displayProblemStatement( problemDictionary.getProblemForId( problemId ) );
 	}
 
 	public List<Problem> getProblemsSolvedByRival( String rival ) {

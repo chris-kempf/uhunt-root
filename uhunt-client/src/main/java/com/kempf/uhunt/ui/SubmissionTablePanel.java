@@ -26,8 +26,9 @@ import javax.swing.table.TableColumnModel;
 import com.kempf.uhunt.EnrichedSubmission;
 import com.kempf.uhunt.Verdict;
 import com.kempf.uhunt.model.UHuntModel;
-import com.kempf.uhunt.ui.renderer.SolvedStateRenderer;
-import com.kempf.uhunt.ui.renderer.VerdictRenderer;
+import com.kempf.uhunt.ui.accoutrements.ProblemTableContextMenu;
+import com.kempf.uhunt.ui.accoutrements.SolvedStateRenderer;
+import com.kempf.uhunt.ui.accoutrements.VerdictRenderer;
 
 /**
   * @since May 2, 2020
@@ -49,6 +50,14 @@ public class SubmissionTablePanel extends JPanel {
 
 		}
 
+	}
+
+	private static Set<Integer> problemColumns;
+
+	static {
+		problemColumns = new HashSet<>();
+		problemColumns.add( 1 );
+		problemColumns.add( 2 );
 	}
 
 	private static final Color DARK_GREEN = new Color( 0, 153, 0 );
@@ -93,6 +102,13 @@ public class SubmissionTablePanel extends JPanel {
 		columnModel.getColumn( 1 ).setCellRenderer( new ProblemNumberRenderer( model ) );
 		columnModel.getColumn( 3 ).setCellRenderer( new UserNameRenderer() );
 		columnModel.getColumn( 4 ).setCellRenderer( new VerdictRenderer() );
+
+		ProblemTableContextMenu menu = ProblemTableContextMenu.builder()
+				.model( model )
+				.problemColumns( problemColumns )
+				.problemIdExtractor( row -> tableModel.getSubmission( row ).getProblemId() )
+				.build();
+		submissionTable.addMouseListener( menu );
 	}
 
 	private static class UserNameRenderer extends DefaultTableCellRenderer {
@@ -177,11 +193,19 @@ public class SubmissionTablePanel extends JPanel {
 			new Thread( new SubmissionUpdater() ).start();
 		}
 
+		public EnrichedSubmission getSubmission( int row ) {
+			synchronized ( processLock ) {
+				return submissions.get( row );
+			}
+		}
+
 		public void refresh() {
 			List<EnrichedSubmission> updates = dataProvider.getUpdates();
 
 			if ( deleteOnEveryUpdate ) {
-				submissions.clear();
+				synchronized ( processLock ) {
+					submissions.clear();
+				}
 			}
 
 			processSubmissions( updates );
@@ -234,7 +258,7 @@ public class SubmissionTablePanel extends JPanel {
 
 		@Override
 		public Object getValueAt( int row, int col ) {
-			EnrichedSubmission sub = submissions.get( row );
+			EnrichedSubmission sub = getSubmission( row );
 
 			switch ( col ) {
 				case 0 :

@@ -15,6 +15,7 @@ import com.kempf.uhunt.Problem;
 
 public class ProblemDictionary {
 	private Map<Integer, Problem> idToProblem;
+	private Map<String, Problem> titleToProblem;
 	private Map<Integer, Problem> numberToProblem;
 
 	public ProblemDictionary( List<Problem> ps ) {
@@ -37,6 +38,10 @@ public class ProblemDictionary {
 		return numberToProblem.get( problemNum );
 	}
 
+	public Problem getProblemForTitle( String title ) {
+		return titleToProblem.get( title );
+	}
+
 	public List<Problem> getProblemsForPids( Set<Integer> pids ) {
 		return idToProblem.values().stream().filter( p -> pids.contains( p.getProblemId() ) ).collect( Collectors.toList() );
 	}
@@ -44,5 +49,6 @@ public class ProblemDictionary {
 	private void init( List<Problem> ps ) {
 		idToProblem = ps.stream().collect( Collectors.toMap( Problem::getProblemId, Function.identity() ) );
 		numberToProblem = ps.stream().collect( Collectors.toMap( Problem::getProblemNum, Function.identity() ) );
+		titleToProblem = ps.stream().collect( Collectors.toMap( Problem::getTitle, Function.identity(), ( a, b ) -> a ) );
 	}
 }

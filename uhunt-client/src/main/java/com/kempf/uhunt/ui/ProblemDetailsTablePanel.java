@@ -14,7 +14,7 @@ import javax.swing.table.TableColumnModel;
 
 import com.kempf.uhunt.Problem;
 import com.kempf.uhunt.model.UHuntModel;
-import com.kempf.uhunt.ui.renderer.SolvedStateRenderer;
+import com.kempf.uhunt.ui.accoutrements.SolvedStateRenderer;
 
 /**
   * @since May 6, 2020
