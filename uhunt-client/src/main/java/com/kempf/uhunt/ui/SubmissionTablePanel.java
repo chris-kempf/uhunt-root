@@ -245,7 +245,9 @@ public class SubmissionTablePanel extends JPanel {
 		@Override
 		public int getRowCount() {
 			if ( submissions != null ) {
-				return submissions.size();
+				synchronized ( processLock ) {
+					return submissions.size();
+				}
 			}
 
 			return 0;

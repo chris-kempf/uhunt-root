@@ -14,6 +14,7 @@ import javax.swing.table.TableColumnModel;
 
 import com.kempf.uhunt.Problem;
 import com.kempf.uhunt.model.UHuntModel;
+import com.kempf.uhunt.ui.accoutrements.ProblemTableContextMenu;
 import com.kempf.uhunt.ui.accoutrements.SolvedStateRenderer;
 
 /**
@@ -23,6 +24,14 @@ import com.kempf.uhunt.ui.accoutrements.SolvedStateRenderer;
 
 @SuppressWarnings( "serial" )
 public class ProblemDetailsTablePanel extends JPanel {
+	private static Set<Integer> problemColumns;
+
+	static {
+		problemColumns = new HashSet<>();
+		problemColumns.add( 1 );
+		problemColumns.add( 2 );
+	}
+
 	private UHuntModel model;
 	private ProblemDetailsTableModel tableModel;
 
@@ -54,6 +63,13 @@ public class ProblemDetailsTablePanel extends JPanel {
 		}
 
 		columnModel.getColumn( 0 ).setCellRenderer( new SolvedStateRenderer() );
+
+		ProblemTableContextMenu menu = ProblemTableContextMenu.builder()
+				.model( model )
+				.problemColumns( problemColumns )
+				.problemIdExtractor( row -> tableModel.getProblem( row ).getProblemId() )
+				.build();
+		problemTable.addMouseListener( menu );
 	}
 
 	private static class ProblemDetailsTableModel extends AbstractTableModel {
@@ -62,18 +78,27 @@ public class ProblemDetailsTablePanel extends JPanel {
 
 		private UHuntModel model;
 		private List<Problem> problems = new ArrayList<>();
+		private Object modelLock = new Object();
 
 		public ProblemDetailsTableModel( UHuntModel model, List<Problem> problems ) {
 			this.model = model;
 			this.problems = problems;
 		}
 
-		public void add( List<Problem> problems ) {
-			Set<Problem> existingProblems = new HashSet<>( this.problems );
+		public Problem getProblem( int row ) {
+			synchronized ( modelLock ) {
+				return problems != null ? problems.get( row ) : null;
+			}
+		}
 
-			for ( Problem prob : problems ) {
-				if ( !existingProblems.contains( prob ) ) {
-					this.problems.add( prob );
+		public void add( List<Problem> problems ) {
+			synchronized ( modelLock ) {
+				Set<Problem> existingProblems = new HashSet<>( this.problems );
+
+				for ( Problem prob : problems ) {
+					if ( !existingProblems.contains( prob ) ) {
+						this.problems.add( prob );
+					}
 				}
 			}
 
@@ -81,15 +106,19 @@ public class ProblemDetailsTablePanel extends JPanel {
 		}
 
 		public void clearAndAdd( List<Problem> problems ) {
-			this.problems.clear();
-			this.problems.addAll( problems );
+			synchronized ( modelLock ) {
+				this.problems.clear();
+				this.problems.addAll( problems );
+			}
 
 			this.fireTableDataChanged();
 		}
 
 		@Override
 		public int getRowCount() {
-			return problems.size();
+			synchronized ( modelLock ) {
+				return problems != null ? problems.size() : 0;
+			}
 		}
 
 		@Override
@@ -104,7 +133,7 @@ public class ProblemDetailsTablePanel extends JPanel {
 
 		@Override
 		public Object getValueAt( int row, int col ) {
-			Problem prob = problems.get( row );
+			Problem prob = getProblem( row );
 
 			switch ( col ) {
 				case 0 :
