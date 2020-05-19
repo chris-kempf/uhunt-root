@@ -21,6 +21,12 @@
 	<dependencies>
 
 		<dependency>
+			<groupId>com.jtattoo</groupId>
+			<artifactId>JTattoo</artifactId>
+			<version>1.6.12</version>
+		</dependency>
+
+		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<version>1.18.8</version>
@@ -29,6 +35,12 @@
 		<dependency>
 			<groupId>com.kempf</groupId>
 			<artifactId>uhunt-api</artifactId>
+			<version>1.0.0</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.kempf</groupId>
+			<artifactId>swing-base-ui</artifactId>
 			<version>1.0.0</version>
 		</dependency>
 
